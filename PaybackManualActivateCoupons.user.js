@@ -4,7 +4,7 @@
 // @name:ru         Payback активировать все купоны
 // @name:de         Payback Manuelle Gutscheinaktivierung
 // @namespace       https://github.com/Denis-Alexeev/MyUserScripts
-// @version         1.9
+// @version         2.0
 // @description:ru  Кнопка на странице для ручной активации всех купонов
 // @description:de  Schaltfläche auf der Seite zur manuellen Aktivierung aller Gutscheine
 // @description:en  Button on the page for manually activating all coupons
@@ -114,7 +114,7 @@ RU
     const TEXTS = {
         en: {
             btn: '▶ Activate Coupons',
-            notFound: '❌ "coupon-center" not found or has no shadowRoot',
+            notFound: '❌ not activated coupons not found',
             done: (c, t) => `✅ Done! Activated ${c}/${t} coupons.`,
             found: (n) => `🔍 Found ${n} coupons.`,
             activated: (i) => `✅ Activated coupon #${i}`,
@@ -122,7 +122,7 @@ RU
         },
         de: {
             btn: '▶ Gutscheine aktivieren',
-            notFound: '❌ "coupon-center" wurde nicht gefunden oder hat kein shadowRoot',
+            notFound: '❌ Nicht aktivierte Gutscheine wurden nicht gefunden',
             done: (c, t) => `✅ Fertig! ${c} von ${t} Gutscheinen aktiviert.`,
             found: (n) => `🔍 ${n} Gutscheine gefunden.`,
             activated: (i) => `✅ Gutschein #${i} aktiviert`,
@@ -130,7 +130,7 @@ RU
         },
         ru: {
             btn: '▶ Активировать купоны',
-            notFound: '❌ Не найден coupon-center или у него нет shadowRoot',
+            notFound: '❌ Не найдены не кативированные купоны',
             done: (c, t) => `✅ Готово! Активировано ${c}/${t} купонов.`,
             found: (n) => `🔍 Найдено купонов: ${n}`,
             activated: (i) => `✅ Активирован купон #${i}`,
@@ -153,31 +153,28 @@ RU
     }
 
     function activateCoupons() {
-        const host = document.getElementById('coupon-center');
-        if (!host || !host.shadowRoot) {
+        const buttons = document.querySelectorAll(
+            '[data-testid="not-activated-coupons-section"] button[data-testid$="-not_activated"]'
+        );
+
+        if (buttons.length === 0) {
             showMessage(T.notFound);
             console.warn(T.notFound);
             return;
         }
 
-        const coupons = host.shadowRoot.querySelectorAll('pbc-coupon');
-        console.log(T.found(coupons.length));
+        console.log(T.found(buttons.length));
+
         let clicked = 0;
 
-        coupons.forEach((coupon, i) => {
-            if (!coupon.shadowRoot) return;
-            const action = coupon.shadowRoot.querySelector('pbc-coupon-call-to-action');
-            if (!action || !action.shadowRoot) return;
-            const btn = action.shadowRoot.querySelector('button.not-activated');
-            if (btn) {
-                btn.click();
-                clicked++;
-                console.log(T.activated(i + 1));
-            }
+        buttons.forEach((btn, i) => {
+            btn.click();
+            clicked++;
+            console.log(T.activated(i + 1));
         });
 
-        console.log(T.done(clicked, coupons.length));
-        showMessage(T.done(clicked, coupons.length));
+        console.log(T.done(clicked, buttons.length));
+        showMessage(T.done(clicked, buttons.length));
     }
 
     function showMessage(text) {
